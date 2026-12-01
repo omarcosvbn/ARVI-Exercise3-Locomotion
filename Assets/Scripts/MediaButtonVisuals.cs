@@ -5,6 +5,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 namespace ARVI{
     public class MediaButtonVisuals : MonoBehaviour{
+        [SerializeField] MediaBrowser browser;
         [SerializeField] float pressOffsetY = -0.005f;
 
         XRSimpleInteractable interactable;
@@ -17,6 +18,7 @@ namespace ARVI{
 
         void OnEnable(){
             Initialize();
+            if (browser != null) browser.MediaChanged += ResetVisual;
             if (interactable == null) return;
 
             interactable.selectEntered.AddListener(OnHandGrabbed);
@@ -24,6 +26,7 @@ namespace ARVI{
         }
 
         void OnDisable(){
+            if (browser != null) browser.MediaChanged -= ResetVisual;
             if (interactable == null) return;
 
             interactable.selectEntered.RemoveListener(OnHandGrabbed);

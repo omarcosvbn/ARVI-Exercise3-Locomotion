@@ -20,27 +20,13 @@ namespace ARVI{
         [Header("Media list")]
         [SerializeField] List<MediaItem> media = new List<MediaItem>();
 
-        readonly List<MediaButtonVisuals> mediaButtons = new List<MediaButtonVisuals>();
+        public event Action MediaChanged;
 
         void Awake(){
             if (videoPlayer != null){
                 videoPlayer.playOnAwake = false;
                 videoPlayer.source = VideoSource.VideoClip;
                 videoPlayer.prepareCompleted += OnVideoPrepared;
-            }
-
-            Transform[] transforms = FindObjectsByType<Transform>(FindObjectsInactive.Include);
-            for (int i = 0; i < transforms.Length; i++){
-                if (!transforms[i].name.StartsWith("Button")){
-                    continue;
-                }
-
-                var buttonVisuals = transforms[i].GetComponent<MediaButtonVisuals>();
-                if (buttonVisuals == null){
-                    buttonVisuals = transforms[i].gameObject.AddComponent<MediaButtonVisuals>();
-                }
-
-                mediaButtons.Add(buttonVisuals);
             }
         }
 
@@ -72,9 +58,7 @@ namespace ARVI{
         }
 
         void ResetMediaButtons(){
-            for (int i = 0; i < mediaButtons.Count; i++){
-                mediaButtons[i].ResetVisual();
-            }
+            MediaChanged?.Invoke();
         }
 
         IEnumerator ResetMediaButtonsNextFrame(){

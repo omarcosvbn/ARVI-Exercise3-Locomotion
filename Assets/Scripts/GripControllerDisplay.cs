@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using TMPro;
 
 namespace ARVI{
     public class GripControllerDisplay : MonoBehaviour{
@@ -14,7 +13,6 @@ namespace ARVI{
         GameObject leftDisplay;
         GameObject rightDisplay;
         GameObject[] sourceParts;
-        GameObject instructionCanvas;
 
         void Awake(){
             sourceParts = new GameObject[transform.childCount];
@@ -32,53 +30,19 @@ namespace ARVI{
             }
 
             EnableAction(leftGrabMoveAction);
-            CreateInstructionCanvas();
         }
 
         void Update(){
             SetDisplayActive(leftDisplay, IsActionPressed(leftGrabMoveAction));
         }
 
+        void OnDisable(){
+            SetDisplayActive(leftDisplay, false);
+        }
+
         void OnDestroy(){
             Destroy(leftDisplay);
             Destroy(rightDisplay);
-            Destroy(instructionCanvas);
-        }
-
-        void CreateInstructionCanvas(){
-            Camera camera = Camera.main;
-
-            instructionCanvas = new GameObject("Controller Instruction Canvas");
-            instructionCanvas.transform.SetParent(camera.transform, false);
-            instructionCanvas.transform.localPosition = new Vector3(0f, -0.5f, 2f);
-            instructionCanvas.transform.localScale = Vector3.one * 0.001f;
-
-            Canvas canvas = instructionCanvas.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            canvas.worldCamera = camera;
-            canvas.sortingOrder = 10;
-
-            RectTransform canvasRect = canvas.GetComponent<RectTransform>();
-            canvasRect.sizeDelta = new Vector2(700f, 140f);
-
-            CreateInstructionText(canvas.transform, "Press [Left Grab] to take a controller", 35f);
-            CreateInstructionText(canvas.transform, "Use [Right Grab] + [Trigger] to select a channel", -35f);
-        }
-
-        void CreateInstructionText(Transform parent, string message, float verticalPosition){
-            TextMeshProUGUI text = new GameObject("Instruction Text").AddComponent<TextMeshProUGUI>();
-            text.transform.SetParent(parent, false);
-            text.text = message;
-            text.fontSize = 36f;
-            text.alignment = TextAlignmentOptions.Center;
-            text.color = Color.white;
-            text.textWrappingMode = TextWrappingModes.NoWrap;
-            text.outlineWidth = 0.2f;
-            text.outlineColor = Color.black;
-
-            RectTransform textRect = text.rectTransform;
-            textRect.sizeDelta = new Vector2(700f, 70f);
-            textRect.anchoredPosition = new Vector2(0f, verticalPosition);
         }
 
         Transform FindController(string controllerName){
